@@ -1,0 +1,226 @@
+.sidebar {
+    width: 270px;
+    height: 100vh;
+    background: #000000;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #2b2b2b;
+    overflow: visible;
+    transition: width .3s ease, padding .3s ease;
+    z-index: 999;
+}
+
+
+/* LOGO */
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #1f2937;
+}
+
+.logo img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+
+/* COLLAPSE BUTTON */
+
+.collapse-btn {
+    position: absolute;
+    top: 50%;
+    right: -18px;
+    transform: translateY(-50%);
+    width: 25px;
+    height: 78px;
+    border: none;
+    border-radius: 0 20px 20px 0;
+    background: #000000;
+    color: #ffffff;
+    cursor: pointer;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #000000;
+    border-top: 1px solid #000000;
+    border-bottom: 1px solid #000000;
+    right: -22px;
+}
+
+.collapse-btn:hover {
+    background: #000000;
+}
+
+.collapse-btn i {
+    transition: transform .25s ease;
+}
+
+
+/* MENU TITLE */
+
+.menu-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 18px;
+    padding-left: 10px;
+}
+
+
+/* MENU */
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+}
+
+.menu a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 54px;
+    padding: 15px 18px;
+    border-radius: 16px;
+    color: #d1d5db;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all .25s ease;
+}
+
+.menu a i {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.menu a:hover {
+    background: #1f2937;
+    color: #ffffff;
+}
+
+.menu a.active {
+    background: #4d4c4cff;
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+}
+
+
+/* LOGOUT */
+
+.logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 54px;
+    padding: 15px 18px;
+    border-radius: 16px;
+    background: #7f1d1d;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all .25s ease;
+}
+
+.logout-btn:hover {
+    background: #991b1b;
+}
+
+.logout-btn i {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+
+/* SIDEBAR MINI */
+
+body.sidebar-mini .sidebar {
+    width: 88px;
+    padding: 22px 14px;
+}
+
+body.sidebar-mini .main {
+    margin-left: 88px !important;
+    width: calc(100% - 88px) !important;
+}
+
+body.sidebar-mini .logo {
+    justify-content: center;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+}
+
+body.sidebar-mini .logo img {
+    width: 46px;
+    height: 46px;
+}
+
+body.sidebar-mini .logo span,
+body.sidebar-mini .menu-title,
+body.sidebar-mini .menu a span,
+body.sidebar-mini .logout-btn span {
+    display: none;
+}
+
+body.sidebar-mini .menu {
+    align-items: center;
+    gap: 12px;
+}
+
+body.sidebar-mini .menu a {
+    width: 54px;
+    height: 54px;
+    min-height: 54px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 18px;
+}
+
+body.sidebar-mini .menu a i {
+    width: auto;
+    margin: 0;
+    font-size: 17px;
+}
+
+body.sidebar-mini .logout-btn {
+    width: 54px;
+    height: 54px;
+    min-height: 54px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 18px;
+    margin: 0 auto;
+}
+
+body.sidebar-mini .logout-btn i {
+    width: auto;
+    margin: 0;
+    font-size: 17px;
+}
+
+body.sidebar-mini .collapse-btn i {
+    transform: rotate(180deg);
+}
