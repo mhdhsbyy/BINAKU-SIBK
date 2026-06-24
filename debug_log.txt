@@ -1,0 +1,6 @@
+=== New request at 2026-06-21 18:45:34 ===
+POST: {"action":"update_info","first_name":"Muhammad Hasby","last_name":"Ash Shiddiqie","email":"mhdhsbyy@gmail.com","jenis_kelamin":"Laki - Laki","no_telp":"085294644147","alamat":"Warungkondang, Cianjur"}
+FILES: {"foto":{"name":"WhatsApp Image 2026-05-27 at 14.02.16.jpeg","full_path":"WhatsApp Image 2026-05-27 at 14.02.16.jpeg","type":"image\/jpeg","tmp_name":"C:\\Users\\LENOVO\\AppData\\Local\\Temp\\phpC7C5.tmp","error":0,"size":22468}}
+Step 1: Data prepared
+SQL: UPDATE guru_bk SET first_name, last_name, email, jenis_kelamin, no_telp, alamat, foto WHERE id_gurubk = 1
+Step 2: Update result = true

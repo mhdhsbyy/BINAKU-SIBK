@@ -50,7 +50,7 @@ function e($value)
 
         body {
             margin: 0;
-            background: #f5f6fa;
+            background: #f0f4f8;
             color: #1f2937;
         }
 
@@ -65,6 +65,7 @@ function e($value)
             font-size: 26px;
             font-weight: 700;
             margin: 0;
+            color: #000000;
         }
 
         .sub-text {
@@ -107,8 +108,8 @@ function e($value)
 
         .search-box:focus-within {
             background: #ffffff;
-            border-color: #4d4c4cff;
-            box-shadow: 0 0 0 3px rgba(77, 76, 76, .12);
+            border-color: #003c8c;
+            box-shadow: 0 0 0 3px rgba(0, 60, 140, .12);
         }
 
         .search-box i {
@@ -131,7 +132,7 @@ function e($value)
             align-items: center;
             gap: 8px;
             padding: 12px 18px;
-            background: #4d4c4cff;
+            background: linear-gradient(135deg, #003c8c, #007a7a);
             color: #ffffff;
             border-radius: 12px;
             font-size: 14px;
@@ -141,7 +142,7 @@ function e($value)
         }
 
         .btn-tambah:hover {
-            background: #000000;
+            background: linear-gradient(135deg, #002856, #005a4a);
         }
 
         .table-wrapper {
@@ -152,14 +153,15 @@ function e($value)
 
         table {
             width: 100%;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
             background: #ffffff;
             overflow: hidden;
             text-align: center;
         }
 
         table thead {
-            background: #4d4c4cff;
+            background: linear-gradient(135deg, #1e293b, #334155);
             color: #ffffff;
         }
 
@@ -170,9 +172,13 @@ function e($value)
             vertical-align: middle;
         }
 
-        table tbody tr {
-            border-bottom: 1px solid #f1f5f9;
-            transition: .2s;
+        table th:not(:last-child),
+        table td:not(:last-child) {
+            border-right: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        table tbody tr:not(:last-child) td {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
         }
 
         table tbody tr:hover {
@@ -243,7 +249,7 @@ function e($value)
         }
 
         .page-btn.active {
-            background: #4d4c4cff;
+            background: #003c8c;
             color: #ffffff;
         }
 
@@ -252,7 +258,7 @@ function e($value)
             align-items: center;
             gap: 8px;
             padding: 12px 18px;
-            background: #4d4c4cff;
+            background: linear-gradient(135deg, #003c8c, #007a7a);
             color: #ffffff;
             border-radius: 12px;
             font-size: 14px;
@@ -262,7 +268,7 @@ function e($value)
         }
 
         .btn-back:hover {
-            background: #000000;
+            background: linear-gradient(135deg, #002856, #005a4a);
         }
 
         .page-actions {
@@ -319,7 +325,6 @@ function e($value)
                             <th>No</th>
                             <th>Nama Pelanggaran</th>
                             <th>Poin</th>
-                            <th>Sanksi</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -327,7 +332,7 @@ function e($value)
                     <tbody>
                         <?php if (empty($datas)): ?>
                             <tr>
-                                <td colspan="5" class="empty-row">Belum ada data pelanggaran.</td>
+                                <td colspan="4" class="empty-row">Belum ada data pelanggaran.</td>
                             </tr>
                         <?php else: ?>
                             <?php $i = $offset + 1; ?>
@@ -338,7 +343,6 @@ function e($value)
                                     <td>
                                         <span class="badge-poin"><?= e($data['poin']) ?> Poin</span>
                                     </td>
-                                    <td class="text-left"><?= e($data['sanksi']) ?></td>
                                     <td>
                                         <a href="form_pelanggaran.php?id=<?= $data['id_pelanggaran'] ?>">
                                             <i class="fa-solid fa-pen edit-btn"></i>

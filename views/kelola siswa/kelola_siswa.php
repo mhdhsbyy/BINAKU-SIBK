@@ -29,7 +29,7 @@ if (!isset($_SESSION['user_id'])) {
 
         body {
             margin: 0;
-            background: #f5f6fa;
+            background: #f0f4f8;
             color: #1f2937;
         }
 
@@ -45,6 +45,7 @@ if (!isset($_SESSION['user_id'])) {
             font-size: 26px;
             font-weight: 700;
             margin: 0;
+            color: #000000;
         }
 
         .sub-text {
@@ -99,8 +100,8 @@ if (!isset($_SESSION['user_id'])) {
 
         .search-box:focus-within {
             background: #ffffff;
-            border-color: #4d4c4cff;
-            box-shadow: 0 0 0 3px rgba(77, 76, 76, .12);
+            border-color: #003c8c;
+            box-shadow: 0 0 0 3px rgba(0, 60, 140, .12);
         }
 
         .search-box i {
@@ -139,8 +140,8 @@ if (!isset($_SESSION['user_id'])) {
         .class-filter:focus {
             outline: none;
             background: #ffffff;
-            border-color: #4d4c4cff;
-            box-shadow: 0 0 0 3px rgba(77, 76, 76, .12);
+            border-color: #003c8c;
+            box-shadow: 0 0 0 3px rgba(0, 60, 140, .12);
         }
 
         /* BUTTON */
@@ -155,7 +156,7 @@ if (!isset($_SESSION['user_id'])) {
             align-items: center;
             gap: 8px;
             padding: 12px 18px;
-            background: #4d4c4cff;
+            background: linear-gradient(135deg, #003c8c, #007a7a);
             color: #ffffff;
             border-radius: 12px;
             font-size: 14px;
@@ -165,7 +166,7 @@ if (!isset($_SESSION['user_id'])) {
         }
 
         .btn-tambah:hover {
-            background: #000000;
+            background: linear-gradient(135deg, #002856, #005a4a);
             transform: translateY(-1px);
         }
 
@@ -186,7 +187,7 @@ if (!isset($_SESSION['user_id'])) {
         }
 
         table thead {
-            background: #4d4c4cff;
+            background: linear-gradient(135deg, #1e293b, #334155);
             color: #ffffff;
         }
 
@@ -305,8 +306,14 @@ if (!isset($_SESSION['user_id'])) {
         }
 
         .page-btn.active {
-            background: #4d4c4cff;
+            background: #003c8c;
             color: #ffffff;
+        }
+
+        .badge-kelas {
+            font-size: 12px;
+            font-weight: 500;
+            color: #374151;
         }
     </style>
 </head>
@@ -395,6 +402,27 @@ if (!isset($_SESSION['user_id'])) {
 
                     $datas = $siswa->getSiswaPagination($limit, $offset);
 
+                    function kelasBadge($kelas)
+                    {
+                        $grade = strtoupper(trim($kelas));
+                        if (strpos($grade, 'XII') === 0) {
+                            $cls = 'badge-kelas-xii';
+                        } elseif (strpos($grade, 'XI') === 0) {
+                            $cls = 'badge-kelas-xi';
+                        } else {
+                            $cls = 'badge-kelas-x';
+                        }
+                        return '<span class="badge-kelas ' . $cls . '">' . htmlspecialchars($kelas) . '</span>';
+                    }
+
+                    function kelasBadgeClass($kelas)
+                    {
+                        $grade = strtoupper(trim($kelas));
+                        if (strpos($grade, 'XII') === 0) return 'badge-kelas-xii';
+                        if (strpos($grade, 'XI') === 0) return 'badge-kelas-xi';
+                        return 'badge-kelas-x';
+                    }
+
                     $i = $offset + 1;
                     foreach ($datas as $data) {
 
@@ -403,7 +431,7 @@ if (!isset($_SESSION['user_id'])) {
                             <td><?= "$i" ?></td>
                             <td><?= "$data[nisn]" ?></td>
                             <td><?= "$data[nama]" ?></td>
-                            <td><?= "$data[kelas]" ?></td>
+                            <td><?= kelasBadge($data['kelas']) ?></td>
                             <td><?= "$data[jenis_kelamin]" ?></td>
                             <td><?= "$data[no_telp_ortu]" ?></td>
                             <td><?= "$data[alamat]" ?></td>

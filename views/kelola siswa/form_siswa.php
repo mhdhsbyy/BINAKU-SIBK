@@ -102,7 +102,7 @@ function oldValue($value)
 
     body {
       margin: 0;
-      background: #f5f6fa;
+      background: #f0f4f8;
       color: #1f2937;
     }
 
@@ -117,6 +117,7 @@ function oldValue($value)
       font-size: 26px;
       font-weight: 700;
       margin: 0;
+      color: #000000;
     }
 
     .sub-text {
@@ -162,8 +163,8 @@ function oldValue($value)
     select:focus,
     textarea:focus {
       outline: none;
-      border-color: #4d4c4cff;
-      box-shadow: 0 0 0 2px rgba(77, 76, 76, 0.2);
+      border-color: #003c8c;
+      box-shadow: 0 0 0 2px rgba(0, 60, 140, 0.2);
     }
 
     textarea {
@@ -190,13 +191,13 @@ function oldValue($value)
     }
 
     .btn-primary {
-      background-color: #4d4c4cff;
+      background: linear-gradient(135deg, #003c8c, #007a7a);
       color: white;
       transition: .25s;
     }
 
     .btn-primary:hover {
-      background-color: #000;
+      background: linear-gradient(135deg, #002856, #005a4a);
     }
 
     .btn-secondary {

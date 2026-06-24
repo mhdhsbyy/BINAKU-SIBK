@@ -1,9 +1,11 @@
 <?php
 
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_NAME', 'sibk');
+if (!defined('DB_HOST')) {
+    define('DB_HOST', 'localhost');
+    define('DB_USER', 'root');
+    define('DB_PASS', '');
+    define('DB_NAME', 'sibk');
+}
 
 class Database
 {
@@ -183,7 +185,8 @@ class Database
         $result = $this->mysqli->query($this->query);
 
         if (!$result) {
-            die("Update error: " . $this->mysqli->error . "<br>Query: " . $this->query);
+            error_log("Update error: " . $this->mysqli->error . " | Query: " . $this->query);
+            return false;
         }
 
         return true;
@@ -206,8 +209,12 @@ class Database
     {
         $result = $this->mysqli->query($sql);
 
-        if (!$result) {
+        if ($result === false) {
             die("Query error: " . $this->mysqli->error . "<br>Query: " . $sql);
+        }
+
+        if ($result === true) {
+            return true;
         }
 
         return $result->fetch_all(MYSQLI_ASSOC);

@@ -21,6 +21,7 @@ if (!$id) {
     exit();
 }
 
+$konseling->deleteFotoKonseling($id);
 $konseling->deleteKonselingSiswaByKonselingId($id);
 
 $delete = $konseling->deleteKonseling($id);

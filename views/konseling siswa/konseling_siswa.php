@@ -7,7 +7,9 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 require_once '../../controller/konseling.php';
+require_once __DIR__ . '/../../models/database.php';
 
+$db = new Database();
 $konseling = new Konseling();
 $limit = 10;
 
@@ -19,10 +21,26 @@ if ($page < 1) {
 
 $offset = ($page - 1) * $limit;
 
-$totalData = $konseling->getTotalKonseling();
+$tglDari = $_GET['tgl_dari'] ?? '';
+
+$filterWhere = '';
+if ($tglDari) {
+    $filterWhere = "WHERE tanggal_konseling = '$tglDari'";
+}
+
+$totalData = $db->query("SELECT COUNT(*) AS total FROM konseling $filterWhere");
+$totalData = $totalData[0]['total'] ?? 0;
 $totalPage = ceil($totalData / $limit);
 
-$datas = $konseling->getKonselingPagination($limit, $offset);
+$datas = $db->query("
+    SELECT * FROM konseling
+    $filterWhere
+    ORDER BY tanggal_konseling DESC
+    LIMIT $limit OFFSET $offset
+");
+
+$filterParams = '';
+if ($tglDari) $filterParams .= '&tgl_dari=' . urlencode($tglDari);
 
 $activePage = 'konseling';
 
@@ -76,7 +94,7 @@ function tanggalIndonesia($tanggal)
 
         body {
             margin: 0;
-            background: #f5f6fa;
+            background: #f0f4f8;
             color: #1f2937;
         }
 
@@ -91,6 +109,7 @@ function tanggalIndonesia($tanggal)
             font-size: 26px;
             font-weight: 700;
             margin: 0;
+            color: #000000;
         }
 
         .sub-text {
@@ -133,8 +152,8 @@ function tanggalIndonesia($tanggal)
 
         .search-box:focus-within {
             background: #ffffff;
-            border-color: #4d4c4cff;
-            box-shadow: 0 0 0 3px rgba(77, 76, 76, .12);
+            border-color: #003c8c;
+            box-shadow: 0 0 0 3px rgba(0, 60, 140, .12);
         }
 
         .search-box i {
@@ -163,7 +182,7 @@ function tanggalIndonesia($tanggal)
             align-items: center;
             gap: 8px;
             padding: 12px 18px;
-            background: #4d4c4cff;
+            background: linear-gradient(135deg, #003c8c, #007a7a);
             color: #ffffff;
             border-radius: 12px;
             font-size: 14px;
@@ -173,7 +192,98 @@ function tanggalIndonesia($tanggal)
         }
 
         .btn-tambah:hover {
-            background: #000000;
+            background: linear-gradient(135deg, #002856, #005a4a);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group input[type="date"] {
+            padding: 8px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: 'Poppins', sans-serif;
+            background: #f9fafb;
+            outline: none;
+            transition: .25s;
+        }
+
+        .filter-group input[type="date"]:focus {
+            border-color: #003c8c;
+            box-shadow: 0 0 0 3px rgba(0, 60, 140, .12);
+        }
+
+        .date-text-input {
+            padding: 8px 36px 8px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: 'Poppins', sans-serif;
+            background: #f9fafb;
+            outline: none;
+            cursor: pointer;
+            transition: .25s;
+            width: 150px;
+        }
+
+        .date-text-input:focus {
+            border-color: #003c8c;
+            box-shadow: 0 0 0 3px rgba(0, 60, 140, .12);
+        }
+
+        .date-icon {
+            position: absolute;
+            right: 10px;
+            color: #6b7280;
+            pointer-events: none;
+            font-size: 14px;
+        }
+
+        .hidden-date {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .btn-filter {
+            padding: 8px 14px;
+            background: linear-gradient(135deg, #003c8c, #007a7a);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .25s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-filter:hover {
+            background: linear-gradient(135deg, #002856, #005a4a);
+        }
+
+        .btn-reset {
+            padding: 8px 14px;
+            background: #f3f4f6;
+            color: #374151;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .25s;
+            text-decoration: none;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-reset:hover {
+            background: #e5e7eb;
         }
 
         .table-wrapper {
@@ -192,7 +302,7 @@ function tanggalIndonesia($tanggal)
         }
 
         table thead {
-            background: #4d4c4cff;
+            background: linear-gradient(135deg, #1e293b, #334155);
             color: #ffffff;
         }
 
@@ -314,13 +424,13 @@ function tanggalIndonesia($tanggal)
         }
 
         .badge-individu {
-            background: #dbeafe;
-            color: #1d4ed8;
+            background: #eef2ff;
+            color: #003c8c;
         }
 
         .badge-kelompok {
-            background: #dcfce7;
-            color: #15803d;
+            background: #ecfdf5;
+            color: #047857;
         }
 
         .detail-btn {
@@ -381,19 +491,21 @@ function tanggalIndonesia($tanggal)
         }
 
         .page-btn.active {
-            background: #4d4c4cff;
+            background: #003c8c;
             color: #ffffff;
         }
-        /* MODAL */
+
+        /* MODAL — social media post style */
         .modal-overlay {
             display: none;
             position: fixed;
             inset: 0;
             background: rgba(0,0,0,0.5);
-            z-index: 999;
+            z-index: 1000;
             justify-content: center;
-            align-items: center;
-            padding: 20px;
+            align-items: flex-start;
+            padding: 40px 20px;
+            overflow-y: auto;
         }
 
         .modal-overlay.active {
@@ -401,90 +513,226 @@ function tanggalIndonesia($tanggal)
         }
 
         .modal-content {
-            background: #ffffff;
+            background: #fff;
             border-radius: 18px;
-            padding: 30px;
-            max-width: 600px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-            animation: modalFade .25s ease;
-        }
-
-        @keyframes modalFade {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+            box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+            width: 720px;
+            max-width: 100%;
+            margin: auto;
+            overflow: hidden;
         }
 
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 24px;
+            padding: 18px 24px;
+            border-bottom: 1px solid #eef0f5;
         }
 
         .modal-header h2 {
             margin: 0;
-            font-size: 20px;
+            font-size: 16px;
             font-weight: 700;
+            color: #1f2937;
+        }
+
+        .modal-header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .modal-close {
-            background: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
             border: none;
-            font-size: 22px;
-            cursor: pointer;
+            background: #f0f2f5;
             color: #6b7280;
-            padding: 4px 8px;
-            border-radius: 8px;
+            font-size: 20px;
+            cursor: pointer;
             transition: .2s;
         }
 
         .modal-close:hover {
-            background: #f3f4f6;
-            color: #111827;
+            background: #fee2e2;
+            color: #b91c1c;
         }
 
-        .modal-field {
-            margin-bottom: 18px;
+        .modal-body {
+            padding: 0;
         }
 
-        .modal-field .label {
-            font-size: 12px;
-            font-weight: 700;
-            color: #6b7280;
-            text-transform: uppercase;
-            letter-spacing: .5px;
-            margin-bottom: 6px;
+        .post-detail-card {
+            padding: 24px 28px;
         }
 
-        .modal-field .value {
+        .post-detail-head {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #eef0f5;
+        }
+
+        .post-detail-head-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            flex-shrink: 0;
+            text-align: right;
+        }
+
+        .post-detail-head-right .head-date {
             font-size: 14px;
-            color: #111827;
-            line-height: 1.7;
-        }
-
-        .modal-field .badge {
-            display: inline-block;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 12px;
             font-weight: 600;
+            color: #1f2937;
         }
 
-        .modal-peserta-list {
+        .post-detail-head-right .head-sub {
+            font-size: 11px;
+            color: #8f93a8;
+            margin-top: 2px;
+        }
+
+        .post-detail-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #f0f2f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #6b7280;
+            font-size: 20px;
+        }
+
+        .post-detail-meta {
+            flex: 1;
+        }
+
+        .post-detail-meta .meta-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .post-detail-meta .meta-peserta-count {
+            font-size: 12px;
+            color: #8f93a8;
+            font-weight: 500;
+        }
+
+        .post-detail-section {
+            margin-bottom: 20px;
+        }
+
+        .post-detail-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .post-detail-section .section-label {
+            font-size: 10px;
+            color: #8f93a8;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .post-detail-section .section-label i {
+            font-size: 13px;
+            width: 18px;
+            text-align: center;
+        }
+
+        .post-detail-section .section-body {
+            font-size: 14px;
+            color: #1f2937;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .post-detail-section .section-body.large {
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .post-detail-photo {
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f0f2f5;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .post-detail-section:last-child .post-detail-photo {
+            margin-bottom: 0;
+        }
+
+        .post-detail-photo img {
+            width: 100%;
+            display: block;
+            max-height: 420px;
+            object-fit: cover;
+        }
+
+        .post-detail-tags {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
+            margin-top: 4px;
         }
 
-        .modal-peserta-item {
-            background: #111827;
-            color: #fff;
-            padding: 8px 14px;
+        .post-detail-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f0f2f5;
+            padding: 6px 14px;
             border-radius: 999px;
             font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .detail-field {
+            padding: 12px 0;
+        }
+
+        .detail-field + .detail-field {
+            border-top: 1px solid #eef0f5;
+        }
+
+        .detail-field .field-label {
+            font-size: 11px;
+            color: #8f93a8;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .detail-field .field-value {
+            font-size: 14px;
+            color: #1f2937;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .badge-kelas {
+            font-size: 11px;
+            font-weight: 500;
+            color: #374151;
+            margin-left: 4px;
         }
     </style>
 </head>
@@ -508,7 +756,18 @@ function tanggalIndonesia($tanggal)
                     </div>
                 </div>
 
-                <div class="toolbar-right">
+                <div class="toolbar-right" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <div class="filter-group">
+                        <div style="position:relative;display:flex;align-items:center;">
+                            <input type="text" id="tglText" class="date-text-input" readonly placeholder="Pilih tanggal" value="<?= $tglDari ? tanggalIndonesia($tglDari) : '' ?>">
+                            <i class="fa-regular fa-calendar date-icon" id="tglIcon"></i>
+                            <input type="date" id="tglFilter" class="hidden-date" value="<?= htmlspecialchars($tglDari) ?>">
+                        </div>
+                        <?php if ($tglDari): ?>
+                            <a href="?" class="btn-reset"><i class="fa-solid fa-times"></i></a>
+                        <?php endif; ?>
+                    </div>
+
                     <a class="btn-tambah" href="pilih_siswa_konseling.php">
                         <i class="fa-solid fa-plus"></i> Tambah Konseling
                     </a>
@@ -551,7 +810,7 @@ function tanggalIndonesia($tanggal)
 
                                 $daftarPeserta = [];
                                 foreach ($peserta as $p) {
-                                    $daftarPeserta[] = $p['nama'] . ' (' . $p['kelas'] . ')';
+                                    $daftarPeserta[] = ['nama' => $p['nama'], 'kelas' => $p['kelas']];
                                 }
 
                                 $badgeClass = $data['jenis_konseling'] === 'kelompok' ? 'badge-kelompok' : 'badge-individu';
@@ -579,7 +838,9 @@ function tanggalIndonesia($tanggal)
                                             data-kasus="<?= e($data['kasus']) ?>"
                                             data-teknik="<?= e($data['teknik_yang_digunakan']) ?>"
                                             data-hasil="<?= e($data['hasil_kesimpulan']) ?>"
-                                            data-rencana="<?= e($data['rencana_tindak_lanjut']) ?>">
+                                            data-rencana="<?= e($data['rencana_tindak_lanjut']) ?>"
+                                            data-foto="<?= e($data['foto'] ?? '') ?>"
+                                            title="<?= !empty($data['foto']) ? 'Lihat detail (dilengkapi foto)' : 'Lihat detail' ?>">
                                             <i class="fa-solid fa-eye"></i>
                                         </button>
 
@@ -602,20 +863,20 @@ function tanggalIndonesia($tanggal)
                 </table>
                 <div class="pagination">
                     <?php if ($page > 1): ?>
-                        <a href="?page=<?= $page - 1 ?>" class="page-btn">
+                        <a href="?page=<?= $page - 1 ?><?= $filterParams ?>" class="page-btn">
                             <i class="fa-solid fa-chevron-left"></i> Prev
                         </a>
                     <?php endif; ?>
 
                     <?php for ($p = 1; $p <= $totalPage; $p++): ?>
-                        <a href="?page=<?= $p ?>"
+                        <a href="?page=<?= $p ?><?= $filterParams ?>"
                             class="page-btn <?= $p == $page ? 'active' : '' ?>">
                             <?= $p ?>
                         </a>
                     <?php endfor; ?>
 
                     <?php if ($page < $totalPage): ?>
-                        <a href="?page=<?= $page + 1 ?>" class="page-btn">
+                        <a href="?page=<?= $page + 1 ?><?= $filterParams ?>" class="page-btn">
                             Next <i class="fa-solid fa-chevron-right"></i>
                         </a>
                     <?php endif; ?>
@@ -629,13 +890,29 @@ function tanggalIndonesia($tanggal)
         <div class="modal-content">
             <div class="modal-header">
                 <h2>Detail Konseling</h2>
-                <button class="modal-close" id="modalClose">&times;</button>
+                <div class="modal-header-right">
+                    <button class="modal-close" id="modalClose">&times;</button>
+                </div>
             </div>
-            <div id="modalBody"></div>
+            <div class="modal-body" id="modalBody"></div>
         </div>
     </div>
 
     <script>
+        const tglFilter = document.getElementById('tglFilter');
+        const tglText = document.getElementById('tglText');
+        const tglIcon = document.getElementById('tglIcon');
+        if (tglFilter && tglText) {
+            tglText.addEventListener('click', function() { tglFilter.showPicker(); });
+            tglFilter.addEventListener('change', function() {
+                if (this.value) {
+                    window.location.href = '?tgl_dari=' + this.value;
+                } else {
+                    window.location.href = '?';
+                }
+            });
+        }
+
         const searchInput = document.getElementById('searchInput');
 
         searchInput.addEventListener('input', function() {
@@ -661,39 +938,76 @@ function tanggalIndonesia($tanggal)
                     const jenis = this.dataset.jenis;
                     const badgeClass = jenis === 'kelompok' ? 'badge-kelompok' : 'badge-individu';
 
+                    function kelasBadge(kelas) {
+                        var g = kelas.toUpperCase().trim();
+                        var cls = 'badge-kelas-x';
+                        if (g.indexOf('XII') === 0) cls = 'badge-kelas-xii';
+                        else if (g.indexOf('XI') === 0) cls = 'badge-kelas-xi';
+                        return '<span class="badge-kelas ' + cls + '">' + kelas + '</span>';
+                    }
+
                     let pesertaHtml = '';
                     peserta.forEach(p => {
-                        pesertaHtml += '<span class="modal-peserta-item">' + p + '</span>';
+                        pesertaHtml += '<span class="post-detail-tag">' + p.nama + ' ' + kelasBadge(p.kelas) + '</span>';
                     });
 
+                    const foto = this.dataset.foto;
+                    const fotoHtml = foto
+                        ? `<div class="post-detail-section">
+                               <div class="section-label"><i class="fa-solid fa-camera"></i> Foto Dokumentasi</div>
+                               <div class="post-detail-photo" onclick="window.open('../../src/uploads/konseling/${foto}','_blank')">
+                                   <img src="../../src/uploads/konseling/${foto}" alt="Foto kegiatan">
+                               </div>
+                           </div>`
+                        : '';
+
                     modalBody.innerHTML = `
-                        <div class="modal-field">
-                            <div class="label">Tanggal Konseling</div>
-                            <div class="value">${this.dataset.tanggal}</div>
-                        </div>
-                        <div class="modal-field">
-                            <div class="label">Jenis Konseling</div>
-                            <div class="value"><span class="badge ${badgeClass}">${jenis.charAt(0).toUpperCase() + jenis.slice(1)}</span></div>
-                        </div>
-                        <div class="modal-field">
-                            <div class="label">Peserta</div>
-                            <div class="modal-peserta-list">${pesertaHtml}</div>
-                        </div>
-                        <div class="modal-field">
-                            <div class="label">Kasus</div>
-                            <div class="value">${this.dataset.kasus || '-'}</div>
-                        </div>
-                        <div class="modal-field">
-                            <div class="label">Teknik yang Digunakan</div>
-                            <div class="value">${this.dataset.teknik || '-'}</div>
-                        </div>
-                        <div class="modal-field">
-                            <div class="label">Hasil / Kesimpulan</div>
-                            <div class="value">${this.dataset.hasil || '-'}</div>
-                        </div>
-                        <div class="modal-field">
-                            <div class="label">Rencana Tindak Lanjut</div>
-                            <div class="value">${this.dataset.rencana || '-'}</div>
+                        <div class="post-detail-card">
+                            <div class="post-detail-head">
+                                <div class="post-detail-avatar">
+                                    <i class="fa-solid fa-file-lines"></i>
+                                </div>
+                                <div class="post-detail-meta">
+                                    <div class="meta-top">
+                                        <span class="badge ${badgeClass}">${jenis.charAt(0).toUpperCase() + jenis.slice(1)}</span>
+                                        <span class="meta-peserta-count">${peserta.length} peserta</span>
+                                    </div>
+                                </div>
+                                <div class="post-detail-head-right">
+                                    <span class="head-date">${this.dataset.tanggal}</span>
+                                    <span class="head-sub">#${this.dataset.id}</span>
+                                </div>
+                            </div>
+
+                            <div class="post-detail-section">
+                                <div class="section-label"><i class="fa-solid fa-message"></i> Kasus</div>
+                                <div class="section-body large">${this.dataset.kasus || '-'}</div>
+                            </div>
+
+                            <div class="post-detail-section">
+                                <div class="section-label"><i class="fa-solid fa-users"></i> Peserta</div>
+                                <div class="post-detail-tags">${pesertaHtml}</div>
+                            </div>
+
+                            <div class="post-detail-section">
+                                <div class="section-label"><i class="fa-solid fa-list"></i> Detail Lainnya</div>
+                                <div style="background:#f9fafb;border-radius:12px;padding:4px 16px;margin-top:4px;">
+                                    <div class="detail-field">
+                                        <div class="field-label">Teknik yang Digunakan</div>
+                                        <div class="field-value">${this.dataset.teknik || '-'}</div>
+                                    </div>
+                                    <div class="detail-field">
+                                        <div class="field-label">Hasil / Kesimpulan</div>
+                                        <div class="field-value">${this.dataset.hasil || '-'}</div>
+                                    </div>
+                                    <div class="detail-field">
+                                        <div class="field-label">Rencana Tindak Lanjut</div>
+                                        <div class="field-value">${this.dataset.rencana || '-'}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            ${fotoHtml}
                         </div>
                     `;
 
@@ -728,7 +1042,9 @@ function tanggalIndonesia($tanggal)
 
                 localStorage.setItem(
                     "sidebarMini",
-                    document.body.classList.contains("sidebar-mini") ? "yes" : "no"
+                    document.body.classList.contains("sidebar-mini") ?
+                    "yes" :
+                    "no"
                 );
             });
         });

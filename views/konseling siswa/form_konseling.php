@@ -76,14 +76,67 @@ if ($mode === 'edit') {
 }
 
 if (isset($_POST['submit'])) {
+    $bulanMap = [
+        'Januari' => '01', 'Februari' => '02', 'Maret' => '03', 'April' => '04',
+        'Mei' => '05', 'Juni' => '06', 'Juli' => '07', 'Agustus' => '08',
+        'September' => '09', 'Oktober' => '10', 'November' => '11', 'Desember' => '12'
+    ];
+    $tglPost = trim($_POST['tanggal_konseling']);
+    $tglParts = explode(' ', $tglPost);
+    $tanggalDB = '';
+    if (count($tglParts) === 3 && isset($bulanMap[$tglParts[1]])) {
+        $tanggalDB = $tglParts[2] . '-' . $bulanMap[$tglParts[1]] . '-' . str_pad($tglParts[0], 2, '0', STR_PAD_LEFT);
+    }
+
     $dataKonseling = [
-        'tanggal_konseling' => $_POST['tanggal_konseling'],
+        'tanggal_konseling' => $tanggalDB,
         'jenis_konseling' => $jenisKonseling,
         'kasus' => trim($_POST['kasus']),
         'teknik_yang_digunakan' => trim($_POST['teknik_yang_digunakan']),
         'hasil_kesimpulan' => trim($_POST['hasil_kesimpulan']),
         'rencana_tindak_lanjut' => trim($_POST['rencana_tindak_lanjut'])
     ];
+
+    $uploadDir = __DIR__ . '/../../src/uploads/konseling/';
+
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
+
+    $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
+    if (isset($_FILES['foto']) && $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
+        $fileTmp = $_FILES['foto']['tmp_name'];
+        $fileType = mime_content_type($fileTmp);
+
+        if (in_array($fileType, $allowedTypes)) {
+            $ext = pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION);
+            $fileName = 'konseling_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+            $destPath = $uploadDir . $fileName;
+
+            if (move_uploaded_file($fileTmp, $destPath)) {
+                if ($mode === 'edit' && !empty($dataEdit['foto'])) {
+                    $oldPath = $uploadDir . $dataEdit['foto'];
+                    if (file_exists($oldPath)) {
+                        unlink($oldPath);
+                    }
+                }
+                $dataKonseling['foto'] = $fileName;
+            }
+        } else {
+            echo "<script>alert('Tipe file tidak didukung. Gunakan JPEG, PNG, GIF, atau WebP.');</script>";
+        }
+    }
+
+    if ($mode === 'edit' && isset($_POST['hapus_foto']) && $_POST['hapus_foto'] === '1') {
+        if (!empty($dataEdit['foto'])) {
+            $oldPath = $uploadDir . $dataEdit['foto'];
+            if (file_exists($oldPath)) {
+                unlink($oldPath);
+            }
+        }
+        $dataKonseling['foto'] = null;
+    }
 
     if ($mode === 'edit') {
         if ($konseling->updateKonseling($idKonselingEdit, $dataKonseling)) {
@@ -122,6 +175,12 @@ if (isset($_POST['submit'])) {
 function e($value) {
     return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
 }
+
+function tanggalIndonesia($tanggal) {
+    $bulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $pecah = explode('-', $tanggal);
+    return $pecah[2] . ' ' . $bulan[(int)$pecah[1]] . ' ' . $pecah[0];
+}
 ?>
 
 <!DOCTYPE html>
@@ -142,7 +201,7 @@ function e($value) {
 
         body {
             margin: 0;
-            background: #f5f6fa;
+            background: #f0f4f8;
             color: #1f2937;
         }
 
@@ -157,6 +216,7 @@ function e($value) {
             font-size: 26px;
             font-weight: 700;
             margin: 0;
+            color: #000000;
         }
 
         .sub-text {
@@ -184,13 +244,13 @@ function e($value) {
         }
 
         .badge-individu {
-            background: #dbeafe;
-            color: #1d4ed8;
+            background: #eef2ff;
+            color: #003c8c;
         }
 
         .badge-kelompok {
-            background: #dcfce7;
-            color: #15803d;
+            background: #ecfdf5;
+            color: #047857;
         }
 
         .peserta-box {
@@ -214,7 +274,7 @@ function e($value) {
         }
 
         .peserta-item {
-            background: #111827;
+            background: linear-gradient(135deg, #002856, #003c8c);
             color: #ffffff;
             padding: 9px 13px;
             border-radius: 999px;
@@ -245,14 +305,42 @@ function e($value) {
         input:focus,
         textarea:focus {
             outline: none;
-            border-color: #4d4c4cff;
-            box-shadow: 0 0 0 3px rgba(77,76,76,.12);
+            border-color: #003c8c;
+            box-shadow: 0 0 0 3px rgba(0,60,140,.12);
         }
 
         textarea {
             min-height: 110px;
             resize: vertical;
             line-height: 1.7;
+        }
+
+        .date-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .date-wrapper input[type="text"] {
+            width: 100%;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+
+        .date-icon {
+            position: absolute;
+            right: 12px;
+            color: #6b7280;
+            pointer-events: none;
+            font-size: 15px;
+        }
+
+        .hidden-date {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
         }
 
         .btn-group {
@@ -278,12 +366,12 @@ function e($value) {
         }
 
         .btn-primary {
-            background: #4d4c4cff;
+            background: linear-gradient(135deg, #003c8c, #007a7a);
             color: #ffffff;
         }
 
         .btn-primary:hover {
-            background: #000000;
+            background: linear-gradient(135deg, #002856, #005a4a);
         }
     </style>
 </head>
@@ -301,7 +389,7 @@ function e($value) {
     </div>
 
     <div class="card">
-        <form method="POST">
+        <form method="POST" enctype="multipart/form-data">
 
             <?php foreach ($siswaIds as $id): ?>
                 <input type="hidden" name="siswa_ids[]" value="<?= e($id) ?>">
@@ -325,12 +413,18 @@ function e($value) {
 
             <div class="form-group">
                 <label>Tanggal Konseling</label>
-                <input 
-                    type="date" 
-                    name="tanggal_konseling" 
-                    value="<?= e($dataEdit['tanggal_konseling']) ?>"
-                    required
-                >
+                <div class="date-wrapper">
+                    <input
+                        type="text"
+                        id="tanggal_konseling"
+                        name="tanggal_konseling"
+                        value="<?= $dataEdit['tanggal_konseling'] ? tanggalIndonesia($dataEdit['tanggal_konseling']) : '' ?>"
+                        placeholder="Contoh: 22 Juni 2026"
+                        autocomplete="off"
+                        required>
+                    <i class="fa-regular fa-calendar date-icon" id="dateIcon"></i>
+                    <input type="date" id="tglPicker" class="hidden-date">
+                </div>
             </div>
 
             <div class="form-group">
@@ -353,6 +447,27 @@ function e($value) {
                 <textarea name="rencana_tindak_lanjut" placeholder="Tuliskan tindak lanjut yang akan dilakukan..."><?= e($dataEdit['rencana_tindak_lanjut']) ?></textarea>
             </div>
 
+            <div class="form-group">
+                <label>Foto Kegiatan</label>
+
+                <?php if ($mode === 'edit' && !empty($dataEdit['foto'])): ?>
+                    <div style="margin-bottom:12px;">
+                        <img src="../../src/uploads/konseling/<?= e($dataEdit['foto']) ?>"
+                             style="max-width:280px;border-radius:12px;border:1px solid #e5e7eb;display:block;margin-bottom:10px;">
+                        <label style="font-size:13px;font-weight:400;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                            <input type="checkbox" name="hapus_foto" value="1" onchange="this.form.querySelector('.file-input-wrap').style.opacity=this.checked?'0.3':'1'">
+                            Hapus foto
+                        </label>
+                    </div>
+                <?php endif; ?>
+
+                <div class="file-input-wrap">
+                    <input type="file" name="foto" accept="image/jpeg,image/png,image/gif,image/webp"
+                           style="padding:10px 0;width:100%;font-size:14px;font-family:'Poppins',sans-serif;">
+                    <div style="font-size:12px;color:#6b7280;margin-top:4px;">Format: JPEG, PNG, GIF, WebP</div>
+                </div>
+            </div>
+
             <div class="btn-group">
                 <a href="<?= $mode === 'edit' ? 'konseling_siswa.php' : 'pilih_siswa_konseling.php' ?>" class="btn btn-secondary">
                     Kembali
@@ -366,6 +481,27 @@ function e($value) {
         </form>
     </div>
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var dateInput = document.getElementById('tanggal_konseling');
+    var datePicker = document.getElementById('tglPicker');
+    var dateIcon = document.getElementById('dateIcon');
+
+    if (dateInput && datePicker) {
+        datePicker.addEventListener('change', function() {
+            if (this.value) {
+                var p = this.value.split('-');
+                var bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                dateInput.value = parseInt(p[2]) + ' ' + bulan[parseInt(p[1]) - 1] + ' ' + p[0];
+            }
+        });
+
+        dateIcon.addEventListener('click', function() { datePicker.showPicker(); });
+        dateInput.addEventListener('click', function() { datePicker.showPicker(); });
+    }
+});
+</script>
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {

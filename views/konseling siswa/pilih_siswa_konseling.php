@@ -51,7 +51,7 @@ function e($value)
 
         body {
             margin: 0;
-            background: #f5f6fa;
+            background: #f0f4f8;
             color: #1f2937;
         }
 
@@ -66,6 +66,7 @@ function e($value)
             font-size: 26px;
             font-weight: 700;
             margin: 0;
+            color: #000000;
         }
 
         .sub-text {
@@ -103,8 +104,8 @@ function e($value)
 
         .search-box:focus-within {
             background: #ffffff;
-            border-color: #4d4c4cff;
-            box-shadow: 0 0 0 3px rgba(77, 76, 76, .12);
+            border-color: #003c8c;
+            box-shadow: 0 0 0 3px rgba(0, 60, 140, .12);
         }
 
         .search-box input {
@@ -130,12 +131,12 @@ function e($value)
         .class-filter:focus {
             outline: none;
             background: #ffffff;
-            border-color: #4d4c4cff;
-            box-shadow: 0 0 0 3px rgba(77, 76, 76, .12);
+            border-color: #003c8c;
+            box-shadow: 0 0 0 3px rgba(0, 60, 140, .12);
         }
 
         .selected-box {
-            background: #111827;
+            background: linear-gradient(135deg, #002856, #003c8c, #005a4a);
             color: #ffffff;
             padding: 16px 18px;
             border-radius: 16px;
@@ -190,7 +191,7 @@ function e($value)
         }
 
         table thead {
-            background: #4d4c4cff;
+            background: linear-gradient(135deg, #1e293b, #334155);
             color: #ffffff;
         }
 
@@ -227,7 +228,7 @@ function e($value)
             align-items: center;
             gap: 8px;
             padding: 12px 18px;
-            background: #4d4c4cff;
+            background: linear-gradient(135deg, #003c8c, #007a7a);
             color: #ffffff;
             border-radius: 12px;
             font-size: 14px;
@@ -237,7 +238,7 @@ function e($value)
         }
 
         .btn-back:hover {
-            background: #000000;
+            background: linear-gradient(135deg, #002856, #005a4a);
         }
 
         .page-actions {
@@ -271,7 +272,7 @@ function e($value)
         }
 
         .page-btn.active {
-            background: #4d4c4cff;
+            background: #003c8c;
             color: #ffffff;
         }
     </style>

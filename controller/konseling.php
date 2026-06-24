@@ -62,6 +62,17 @@ class Konseling
             ->delete();
     }
 
+    function deleteFotoKonseling($id)
+    {
+        $data = $this->getKonselingById($id);
+        if ($data && !empty($data['foto'])) {
+            $path = __DIR__ . '/../src/uploads/konseling/' . $data['foto'];
+            if (file_exists($path)) {
+                unlink($path);
+            }
+        }
+    }
+
     function addKonselingSiswa($data)
     {
         return $this->db->table('konseling_siswa')->insert($data);

@@ -39,6 +39,7 @@ class Login
                     $_SESSION['first_name'] = $user['first_name'];
                     $_SESSION['last_name'] = $user['last_name'];
                     $_SESSION['nama_lengkap'] = $user['first_name'] . ' ' . $user['last_name'];
+                    $_SESSION['foto'] = $user['foto'] ?? '';
 
                     header('location: ../views/dashboard/dashboard.php');
                     exit();

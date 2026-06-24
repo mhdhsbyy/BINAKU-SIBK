@@ -2,6 +2,7 @@
 if (!isset($activePage)) {
     $activePage = '';
 }
+$fotoSidebar = $_SESSION['foto'] ?? '';
 ?>
 
 <div class="sidebar">
@@ -10,8 +11,8 @@ if (!isset($activePage)) {
     </button>
     
     <div class="logo">
-        <img src="../../src/assets/images/logo_ma.png" alt="logo">
-        <span>SI Bimbingan Konseling</span>
+        <img src="../../src/assets/images/lg_bk.png" alt="logo">
+        <span>Bimbingan Konselingku</span>
     </div>
 
     <div class="menu-title">Menu Utama</div>
@@ -33,7 +34,7 @@ if (!isset($activePage)) {
             <i class="fa-solid fa-circle-exclamation"></i><span>Poin Pelanggaran</span>
         </a>
 
-        <a href="#" class="<?= $activePage === 'perkembangan' ? 'active' : '' ?>">
+        <a href="../perkembangan siswa/perkembangan_siswa.php" class="<?= $activePage === 'perkembangan' ? 'active' : '' ?>">
             <i class="fa-solid fa-chart-line"></i><span>Perkembangan Siswa</span>
         </a>
     </div>
@@ -42,3 +43,19 @@ if (!isset($activePage)) {
         <i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span>
     </a>
 </div>
+
+<!-- Profile icon top-right -->
+<?php if ($activePage !== 'profile'): ?>
+<div class="top-profile">
+    <a href="../profile/profile.php" class="top-profile-link">
+        <div class="top-avatar">
+            <?php if ($fotoSidebar): ?>
+                <img src="../../src/uploads/profile/<?= htmlspecialchars($fotoSidebar) ?>" alt="Avatar">
+            <?php else: ?>
+                <i class="fa-solid fa-user"></i>
+            <?php endif; ?>
+        </div>
+        <span class="top-username"><?= htmlspecialchars($_SESSION['username'] ?? '') ?></span>
+    </a>
+</div>
+<?php endif; ?>

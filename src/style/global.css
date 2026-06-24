@@ -5,7 +5,7 @@ body {
     justify-content: center;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     align-items: center;
-    background: radial-gradient(circle, #880005, #000000);
+    background: radial-gradient(circle, #1a7a7a, #0d4a4a);
 
 }
 
@@ -49,7 +49,7 @@ input {
 button {
     padding: 7px;
     border-radius: 5px;
-    background-color: rgb(1, 24, 53);
+    background-color: #1a7a7a;
     color: white;
     cursor: pointer;
 }
